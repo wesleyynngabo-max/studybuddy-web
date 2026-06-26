@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBuddy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span>SB</span><div><h1>StudyBuddy</h1><p>Revision avec IA</p></div></div>
+      <button id="newCourse" class="primary">Nouveau cours</button>
+      <div id="courseList" class="course-list"></div>
+    </aside>
+    <section class="main">
+      <header class="header"><div><p>Tableau de bord</p><h2 id="currentTitle">Ton espace de revision</h2></div><button id="deleteCourse" class="danger">Supprimer</button></header>
+      <section class="editor">
+        <label>Titre</label><input id="title" placeholder="Ex : La photosynthese" />
+        <label>Cours</label><textarea id="content" placeholder="Colle ton cours ici..."></textarea>
+        <button id="saveCourse" class="primary">Enregistrer</button><span id="status"></span>
+      </section>
+      <nav class="tabs"><button data-tab="summary" class="active">Resume</button><button data-tab="quiz">Quiz</button><button data-tab="cards">Fiches</button><button data-tab="explain">Explication</button></nav>
+      <section id="summary" class="panel active"><div class="panel-head"><h3>Resume</h3><button data-ai="summary">Generer</button></div><div id="summaryOut" class="output">Le resume apparaitra ici.</div></section>
+      <section id="quiz" class="panel"><div class="panel-head"><h3>Quiz</h3><button data-ai="quiz">Generer</button></div><div id="quizOut" class="output">Le quiz apparaitra ici.</div></section>
+      <section id="cards" class="panel"><div class="panel-head"><h3>Fiches</h3><button data-ai="flashcards">Generer</button></div><div id="cardsOut" class="output cards">Les fiches apparaitront ici.</div></section>
+      <section id="explain" class="panel"><div class="panel-head"><h3>Explication</h3><button data-ai="explain">Expliquer</button></div><div class="explain-row"><input id="concept" placeholder="Notion a expliquer" /><select id="level"><option value="simple">Simple</option><option value="intermediate">Intermediaire</option><option value="advanced">Avance</option></select></div><div id="explainOut" class="output">L'explication apparaitra ici.</div></section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

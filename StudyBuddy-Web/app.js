@@ -1,0 +1,20 @@
+const storeKey='studybuddy-web-courses';
+let courses=JSON.parse(localStorage.getItem(storeKey)||'[]');
+let selectedId=courses[0]?.id||null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(storeKey,JSON.stringify(courses));}
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now());}
+function selected(){return courses.find(c=>c.id===selectedId);}
+function renderList(){const list=$('courseList');list.innerHTML='';courses.forEach(c=>{const b=document.createElement('button');b.className='course-item'+(c.id===selectedId?' active':'');b.textContent=c.title||'Sans titre';b.onclick=()=>{selectedId=c.id;render();};list.appendChild(b);});}
+function render(){const c=selected();$('currentTitle').textContent=c?c.title:'Ton espace de revision';$('title').value=c?.title||'';$('content').value=c?.content||'';$('summaryOut').textContent=c?.summary||'Le resume apparaitra ici.';renderQuiz(c?.quiz||[]);renderCards(c?.flashcards||[]);$('explainOut').textContent=c?.explanation||"L'explication apparaitra ici.";renderList();}
+function createCourse(){const c={id:uid(),title:'Nouveau cours',content:'',summary:'',quiz:[],flashcards:[],explanation:''};courses.unshift(c);selectedId=c.id;save();render();}
+function saveCourse(){let c=selected();if(!c){createCourse();c=selected();}c.title=$('title').value.trim()||'Sans titre';c.content=$('content').value.trim();save();$('status').textContent='Enregistre';setTimeout(()=>$('status').textContent='',1400);render();}
+function deleteCourse(){if(!selectedId)return;courses=courses.filter(c=>c.id!==selectedId);selectedId=courses[0]?.id||null;save();render();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');});
+$('newCourse').onclick=createCourse;$('saveCourse').onclick=saveCourse;$('deleteCourse').onclick=deleteCourse;
+function renderQuiz(items){const box=$('quizOut');if(!items.length){box.textContent='Le quiz apparaitra ici.';return;}box.innerHTML=items.map((q,i)=>'<div class="quiz-question"><strong>'+String(i+1)+'. '+esc(q.question)+'</strong>'+q.options.map((o,idx)=>'<span class="option '+(idx===q.correctIndex?'correct':'')+'">'+esc(o)+'</span>').join('')+'<em>'+esc(q.explanation||'')+'</em></div>').join('');}
+function renderCards(items){const box=$('cardsOut');if(!items.length){box.textContent='Les fiches apparaitront ici.';return;}box.innerHTML=items.map(c=>'<div class="card"><strong>'+esc(c.question)+'</strong><p>'+esc(c.answer)+'</p></div>').join('');}
+function esc(v){return String(v).replace(/[&<>]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]));}
+async function callAI(action){saveCourse();const c=selected();if(!c?.content){alert('Ajoute un cours avant de generer.');return;}const payload={action,text:c.content,concept:$('concept').value,level:$('level').value};const target={summary:'summaryOut',quiz:'quizOut',flashcards:'cardsOut',explain:'explainOut'}[action];$(target).textContent='Generation en cours...';try{const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error(await r.text());const data=await r.json();if(action==='summary'){c.summary=data.result;$('summaryOut').textContent=c.summary;}if(action==='quiz'){c.quiz=data.result;renderQuiz(c.quiz);}if(action==='flashcards'){c.flashcards=data.result;renderCards(c.flashcards);}if(action==='explain'){c.explanation=data.result;$('explainOut').textContent=c.explanation;}save();}catch(e){$(target).textContent='Erreur : '+e.message+'\n\nPour utiliser l IA, publie le dossier sur Vercel avec la variable ANTHROPIC_API_KEY.';}}
+document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>callAI(b.dataset.ai));
+if(!courses.length)createCourse();else render();
